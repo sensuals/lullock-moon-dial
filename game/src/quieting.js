@@ -34,8 +34,8 @@ export function createQuieting() {
     masterGain: null,
     padGain: null,
     noiseGain: null,
-    // The level the master gain is fading toward, as a fraction of its start.
-    level: 1,
+    // The gain the master is fading toward, as a fraction of its start.
+    gain: 1,
     started: false,
   };
 }
@@ -98,12 +98,12 @@ export function unlockQuieting(quieting) {
   if (ctx.state === 'suspended') void ctx.resume();
 }
 
-// Quiet the room one step: multiply the master level and ramp to it over
+// Quiet the room one step: multiply the master volume and ramp to it over
 // several seconds. Called when a ring settles.
 export function quietOneStep(quieting) {
   if (!quieting.started || !quieting.ctx) return;
-  quieting.level *= QUIET_STEP_GAIN;
-  const target = Math.max(QUIET_RAMP_FLOOR, quieting.level);
+  quieting.gain *= QUIET_STEP_GAIN;
+  const target = Math.max(QUIET_RAMP_FLOOR, quieting.gain);
   const now = quieting.ctx.currentTime;
   quieting.masterGain.gain.cancelScheduledValues(now);
   quieting.masterGain.gain.setValueAtTime(
@@ -123,7 +123,7 @@ export function quietToSleep(quieting) {
     now,
   );
   quieting.masterGain.gain.exponentialRampToValueAtTime(QUIET_RAMP_FLOOR, now + FINAL_FADE_SECONDS);
-  quieting.level = QUIET_RAMP_FLOOR;
+  quieting.gain = QUIET_RAMP_FLOOR;
 }
 
 // One soft settle chime when a ring clicks into place: a single sine, a

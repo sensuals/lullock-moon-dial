@@ -37,7 +37,7 @@ export const CLOSING_TEXT_LIGHTNESS = 94;
 export const QUIET_RAMP_FLOOR = 0.0001;
 export const PAD_START_GAIN = 0.07;
 export const NOISE_START_GAIN = 0.03;
-export const QUIET_STEP_GAIN = 0.55; // each settled ring multiplies the level
+export const QUIET_STEP_GAIN = 0.55; // each settled ring multiplies the volume
 export const QUIET_FADE_SECONDS = 4;
 export const FINAL_FADE_SECONDS = 8;
 

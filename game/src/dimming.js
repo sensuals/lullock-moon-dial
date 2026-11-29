@@ -17,33 +17,33 @@ export const DIM_FADE_SECONDS = 3.5;
 export function createDimming() {
   return {
     // The step the night has reached: 0 is the bright opening, 3 the dark end.
-    level: 0,
+    step: 0,
     // The step the veil is fading toward, and how far along that fade is.
-    targetLevel: 0,
+    targetStep: 0,
     fadeElapsed: DIM_FADE_SECONDS,
   };
 }
 
 // Move the night one step darker. Called when a ring settles.
 export function dimOneStep(dimming) {
-  if (dimming.targetLevel >= DIM_STEPS) return;
-  dimming.targetLevel += 1;
+  if (dimming.targetStep >= DIM_STEPS) return;
+  dimming.targetStep += 1;
   dimming.fadeElapsed = 0;
 }
 
-// Advance the fade by dt seconds. The level follows only when its fade
+// Advance the fade by dt seconds. The step follows only when its fade
 // finishes, so the veil's opacity is always a smooth blend of two steps.
 export function stepDimming(dimming, dt) {
   if (dimming.fadeElapsed < DIM_FADE_SECONDS) {
     dimming.fadeElapsed = Math.min(DIM_FADE_SECONDS, dimming.fadeElapsed + dt);
-    if (dimming.fadeElapsed >= DIM_FADE_SECONDS) dimming.level = dimming.targetLevel;
+    if (dimming.fadeElapsed >= DIM_FADE_SECONDS) dimming.step = dimming.targetStep;
   }
 }
 
 // The veil's opacity right now, blended smoothly between two steps.
 export function dimOverlayOpacity(dimming) {
-  const from = DIM_OVERLAY_OPACITY[dimming.level];
-  const to = DIM_OVERLAY_OPACITY[dimming.targetLevel];
+  const from = DIM_OVERLAY_OPACITY[dimming.step];
+  const to = DIM_OVERLAY_OPACITY[dimming.targetStep];
   const t = dimming.fadeElapsed / DIM_FADE_SECONDS;
   const eased = t * t * (3 - 2 * t);
   return from + (to - from) * eased;
@@ -53,6 +53,6 @@ export function dimOverlayOpacity(dimming) {
 export function dimSkyLightness(dimming) {
   const t = dimming.fadeElapsed / DIM_FADE_SECONDS;
   const eased = t * t * (3 - 2 * t);
-  const blend = (stops) => stops[dimming.level] + (stops[dimming.targetLevel] - stops[dimming.level]) * eased;
+  const blend = (stops) => stops[dimming.step] + (stops[dimming.targetStep] - stops[dimming.step]) * eased;
   return { top: blend(SKY_TOP_LIGHTNESS), bottom: blend(SKY_BOTTOM_LIGHTNESS) };
 }
